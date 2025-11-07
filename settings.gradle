@@ -1,0 +1,14 @@
+// ./settings.gradle
+
+/*
+This file defines the monorepo structure.
+It tells Gradle that our root project has two sub-projects:
+1. carosell-api (Spring Boot Backend)
+2. carosell-web (React Frontend - Gradle will just see it as a folder)
+
+We use `rootProject.name` to set the name for the root.
+*/
+rootProject.name = 'car-o-sell'
+
+include 'carosell-api'
+include 'carosell-web'

@@ -1,0 +1,58 @@
+// ./build.gradle
+
+/*
+This is the root build file for the monorepo.
+Its main job is to configure settings that are common
+to *all* sub-projects.
+
+We are standardizing on Java 17 (Amazon Corretto) and
+defining common repositories (like Maven Central) here
+so we don't have to repeat it in every sub-project.
+*/
+plugins {
+    // Apply the Java plugin to all projects to standardize on Java
+    id 'java'
+    // Apply the Spring Boot plugin *only* to the api module
+    // This demonstrates a "pragmatic" approach to configuration
+    id 'org.springframework.boot' version '3.5.7' apply false
+    // Apply the Spring dependency management plugin
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+}
+
+// Configure common settings for *all* projects
+allprojects {
+    group = 'com.finology'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+// Configure settings *only* for sub-projects that have the Java plugin
+subprojects {
+    apply plugin: 'java'
+
+    java {
+        // Explicitly setting our JDK to 17.
+        // This ensures alignment with Amazon Corretto 17.
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Standardize on JUnit 5 (Jupiter) for all testing
+    tasks.withType(Test) {
+        useJUnitPlatform()
+        testLogging {
+            events "passed", "skipped", "failed"
+        }
+    }
+}
+
+// This custom task allows us to build the *entire* monorepo
+// from the root. It depends on the Spring Boot 'bootJar' task
+// in the 'carosell-api' sub-project.
+task buildMonorepo(type: GradleBuild) {
+    tasks = [':carosell-api:bootJar']
+    description = 'Builds the entire monorepo (backend API).'
+}

@@ -1,0 +1,43 @@
+// ./carosell-api/build.gradle
+
+/*
+This is the build file *specifically* for the carosell-api module.
+It inherits the common settings from the root build.gradle
+and then adds the dependencies *only* needed for this Spring Boot app.
+
+This is a clean, "pragmatic" separation of concerns.
+*/
+plugins {
+    // Apply the plugins we deferred in the root build
+    id 'org.springframework.boot'
+    id 'io.spring.dependency-management'
+}
+
+dependencies {
+    // Spring Boot Starters
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Springdoc (Swagger UI)
+    // This is our "Customer (Developer) Happiness" dependency.
+    // It automatically generates API documentation.
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.+'
+
+    // H2 Database
+    // The "pragmatic" choice for zero-setup local development.
+    runtimeOnly 'com.h2database:h2'
+
+    // Testing
+    // Standard Spring Boot test starter
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+// Configure Spring Boot's dependency versions
+dependencyManagement {
+    imports {
+        mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+    }
+}
+
+// Ensure the test task runs before the build
+build.dependsOn test

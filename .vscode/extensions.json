@@ -1,0 +1,18 @@
+{
+  "recommendations": [
+    // Java Pack
+    "vscjava.vscode-java-pack",
+    // Gradle
+    "vscjava.vscode-gradle",
+    // Spring
+    "vmware.vscode-boot-dev-pack",
+    // Editor & Formatting
+    "editorconfig.editorconfig",
+    "esbenp.prettier-vscode",
+    // React / Frontend
+    "dbaeumer.vscode-eslint",
+    "bradlc.vscode-tailwindcss",
+    // API / REST
+    "rangav.vscode-thunder-client"
+  ]
+}
