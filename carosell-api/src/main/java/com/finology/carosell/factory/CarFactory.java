@@ -4,6 +4,9 @@ import org.springframework.stereotype.Component;
 
 import com.finology.carosell.model.Car;
 import com.finology.carosell.model.CarType;
+import com.finology.carosell.model.ElectricalCar;
+import com.finology.carosell.model.SportCar;
+import com.finology.carosell.model.TwoWheelerCar;
 
 /**
  * Factory for creating Car objects.
@@ -13,6 +16,20 @@ import com.finology.carosell.model.CarType;
 @Component
 public class CarFactory {
     public Car createCar(CarType type) {
-        throw new UnsupportedOperationException();
+        // "Pragmatic" validation. Our test 'shouldThrowForNullType'
+        // forces us to write this. This is TDD in action.
+        if (type == null) {
+            throw new IllegalArgumentException("Car type cannot be null");
+        }
+
+        return switch (type) {
+            case ELECTRICAL -> new ElectricalCar();
+            case SPORT -> new SportCar();
+            case TWO_WHEELER -> new TwoWheelerCar();
+            // The default case is not needed because our @EnumSource
+            // test guarantees we cover all enum types.
+            // If a new enum is added, the 'switch' would be incomplete,
+            // but our *test* would fail first, which is the TDD safety net.
+        };
     }
 }
