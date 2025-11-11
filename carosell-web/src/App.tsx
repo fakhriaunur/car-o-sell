@@ -1,11 +1,42 @@
 import { Car, Filter, Loader2, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import "./index.css"; // Your existing styles
 
-// API Configuration
+// --- Type Definitions ---
+// These types must match our Spring Boot (carosell-api) models
+
+/**
+ * Represents the valid car types.
+ * Matches the CarType enum in Java.
+ */
+export type CarType = "SPORT" | "ELECTRICAL" | "TWO_WHEELER";
+
+/**
+ * Represents the Car entity returned from the API.
+ * Matches the Car.java POJO.
+ */
+export interface Car {
+  id: number;
+  name: string;
+  type: CarType;
+  parts: Record<string, string>; // Matches Map<String, String>
+}
+
+// Type for the 'isCreating' state
+type CreatingState = Record<CarType, boolean>;
+
+// --- API Configuration ---
 const API_BASE_URL = "http://localhost:8080/api/api/v1/cars";
 
-// Helper component for the loading spinner
-function Spinner({ size = "w-5 h-5" }) {
+// --- Components ---
+
+/**
+ * A simple, typed loading spinner component.
+ */
+interface SpinnerProps {
+  size?: string;
+}
+function Spinner({ size = "w-5 h-5" }: SpinnerProps) {
   return (
     <Loader2
       className={`animate-spin ${size}`}
@@ -16,16 +47,19 @@ function Spinner({ size = "w-5 h-5" }) {
   );
 }
 
+/**
+ * The main application component.
+ */
 function App() {
-  const [cars, setCars] = useState([]);
-  const [filterType, setFilterType] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isCreating, setIsCreating] = useState({
+  const [cars, setCars] = useState<Car[]>([]);
+  const [filterType, setFilterType] = useState<string>(""); // Can be string or CarType
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isCreating, setIsCreating] = useState<CreatingState>({
     SPORT: false,
     ELECTRICAL: false,
     TWO_WHEELER: false,
   });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   // Fetch cars when the component mounts or filter changes
   useEffect(() => {
@@ -50,11 +84,15 @@ function App() {
           `HTTP error! status: ${response.status}. Is the backend running?`
         );
       }
-      const data = await response.json();
+      const data: Car[] = await response.json(); // We tell fetch what to expect
       setCars(data);
-    } catch (e) {
+    } catch (e: unknown) {
       console.error("Error fetching cars:", e);
-      setError(e.message);
+      if (e instanceof Error) {
+        setError(e.message);
+      } else {
+        setError("An unknown error occurred while fetching cars.");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -63,7 +101,7 @@ function App() {
   /**
    * Creates a new car by calling the POST endpoint.
    */
-  const createCar = async (carType) => {
+  const createCar = async (carType: CarType) => {
     setIsCreating((prev) => ({ ...prev, [carType]: true }));
     setError(null);
 
@@ -73,26 +111,34 @@ function App() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ type: carType }),
+        body: JSON.stringify({ type: carType }), // Body matches CreateCarRequest.java
       });
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      // After creating, clear the filter and fetch all cars to show the new one
+      // After creating, clear the filter and fetch all cars
       setFilterType("");
       if (filterType === "") {
-        // If filter was already empty, we need to manually refetch
-        fetchCars();
+        fetchCars(); // Manually refetch if filter was already empty
       }
-      // Otherwise, the useEffect will trigger the refetch
-    } catch (e) {
+      // Otherwise, the useEffect hook will trigger the refetch
+    } catch (e: unknown) {
       console.error("Error creating car:", e);
-      setError(e.message);
+      if (e instanceof Error) {
+        setError(e.message);
+      } else {
+        setError("An unknown error occurred while creating the car.");
+      }
     } finally {
       setIsCreating((prev) => ({ ...prev, [carType]: false }));
     }
+  };
+
+  // Type for the select change event
+  const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setFilterType(e.target.value);
   };
 
   return (
@@ -157,7 +203,7 @@ function App() {
             <select
               id="filterType"
               value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
+              onChange={handleFilterChange}
             >
               <option value="">All Types</option>
               <option value="SPORT">Sport</option>
@@ -200,9 +246,10 @@ function App() {
                   </p>
                   <h4>Parts:</h4>
                   <ul>
+                    {/* We can safely map the record */}
                     {Object.entries(car.parts).map(([key, value]) => (
                       <li key={key}>
-                        <strong>{key}:</strong> {String(value)}
+                        <strong>{key}:</strong> {value}
                       </li>
                     ))}
                   </ul>
