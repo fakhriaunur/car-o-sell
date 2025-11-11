@@ -8,17 +8,17 @@ import java.util.Map;
  * Using an interface allows us to demonstrate the Factory Pattern,
  * decoupling the service from concrete implementations.
  */
-public interface Car {
+public interface CarSpec {
     /**
      * Gets the type of the car.
-     * 
+     *
      * @return The CarType enum (e.g., SPORT, ELECTRICAL).
      */
     CarType getType();
 
     /**
      * Gets the specific name for this car model.
-     * 
+     *
      * @return A string representing the car's name (e.g., "Tesla Model S").
      */
     String getName();
@@ -31,7 +31,7 @@ public interface Car {
      * frontend/assessor expects.
      * 3. Building a full polymorphic 'Part' class hierarchy would be "experimental"
      * but not "pragmatic" for this simple requirement (i.e., over-engineering).
-     * 
+     *
      * @return A Map where keys are part names (e.g., "battery") and values are
      *         their descriptions (e.g., "100 kWh").
      */

@@ -2,7 +2,7 @@ package com.finology.carosell.model;
 
 import java.util.Map;
 
-public class ElectricalCar implements Car {
+public class ElectricalCar implements CarSpec {
 
     @Override
     public String getName() {

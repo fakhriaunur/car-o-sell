@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.finology.carosell.model.Car;
+import com.finology.carosell.model.CarSpec;
 import com.finology.carosell.model.CarType;
 import com.finology.carosell.model.ElectricalCar;
 import com.finology.carosell.model.SportCar;
@@ -33,7 +33,7 @@ class CarFactoryTest {
     @Test
     @DisplayName("Factory should create a valid SportCar instance for SPORT type")
     void whenCreateSportCar_shouldReturnSportCarInstance() {
-        Car car = carFactory.createCar(CarType.SPORT);
+        CarSpec car = carFactory.createCar(CarType.SPORT);
 
         assertNotNull(car, "Car should not be null");
         assertTrue(car instanceof SportCar, "Car should be an instance of SportCar");
@@ -43,7 +43,7 @@ class CarFactoryTest {
     @Test
     @DisplayName("Factory should create a valid ElectricalCar instance for ELECTRICAL type")
     void whenCreateElectricalCar_shouldReturnElectricalCarInstance() {
-        Car car = carFactory.createCar(CarType.ELECTRICAL);
+        CarSpec car = carFactory.createCar(CarType.ELECTRICAL);
 
         assertNotNull(car, "Car should not be null");
         assertTrue(car instanceof ElectricalCar, "Car should be an instance of ElectricalCar");
@@ -53,7 +53,7 @@ class CarFactoryTest {
     @Test
     @DisplayName("Factory should create a valid TwoWheelerCar instance for TWOWHEELER type")
     void whenCreateTwoWheelerCar_shouldReturnTwoWheelerCarInstance() {
-        Car car = carFactory.createCar(CarType.TWO_WHEELER);
+        CarSpec car = carFactory.createCar(CarType.TWO_WHEELER);
 
         assertNotNull(car, "Car should not be null");
         assertTrue(car instanceof TwoWheelerCar, "Car should be an instance of TwoWheelerCar");

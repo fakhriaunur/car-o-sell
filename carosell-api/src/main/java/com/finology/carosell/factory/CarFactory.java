@@ -2,7 +2,7 @@ package com.finology.carosell.factory;
 
 import org.springframework.stereotype.Component;
 
-import com.finology.carosell.model.Car;
+import com.finology.carosell.model.CarSpec;
 import com.finology.carosell.model.CarType;
 import com.finology.carosell.model.ElectricalCar;
 import com.finology.carosell.model.SportCar;
@@ -15,7 +15,7 @@ import com.finology.carosell.model.TwoWheelerCar;
  */
 @Component
 public class CarFactory {
-    public Car createCar(CarType type) {
+    public CarSpec createCar(CarType type) {
         // "Pragmatic" validation. Our test 'shouldThrowForNullType'
         // forces us to write this. This is TDD in action.
         if (type == null) {

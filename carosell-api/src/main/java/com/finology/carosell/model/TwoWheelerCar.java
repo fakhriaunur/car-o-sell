@@ -7,7 +7,7 @@ import java.util.Map;
  * The prompt used "2 wheels" and "car" interchangeably, so we treat it
  * as another vehicle type the factory can produce.
  */
-public class TwoWheelerCar implements Car {
+public class TwoWheelerCar implements CarSpec {
 
     @Override
     public CarType getType() {

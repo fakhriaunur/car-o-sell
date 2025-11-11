@@ -2,7 +2,7 @@ package com.finology.carosell.model;
 
 import java.util.Map;
 
-public class SportCar implements Car {
+public class SportCar implements CarSpec {
 
     @Override
     public CarType getType() {
