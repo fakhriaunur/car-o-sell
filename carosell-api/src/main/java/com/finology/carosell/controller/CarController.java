@@ -9,11 +9,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.finology.carosell.dto.CreateCarRequest;
 import com.finology.carosell.model.Car;
+import com.finology.carosell.model.CarType;
 import com.finology.carosell.service.CarService;
 
 /**
@@ -42,12 +44,16 @@ public class CarController {
     }
 
     /**
-     * Retrieves a list of all cars.
+     * Retrieves a list of all cars, or filters by type if provided.
      * GET /api/v1/cars
+     * GET /api/v1/cars?type=SPORT
+     *
+     * @param type The CarType to filter by (optional).
+     * @return A list of cars.
      */
     @GetMapping
-    public List<Car> getAllCars() {
-        return carService.findAllCars();
+    public List<Car> getCars(@RequestParam(required = false) CarType type) {
+        return carService.findCars(type);
     }
 
     /**
