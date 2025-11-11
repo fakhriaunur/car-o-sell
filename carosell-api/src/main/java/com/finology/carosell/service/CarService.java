@@ -1,9 +1,13 @@
 package com.finology.carosell.service;
 
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
 
 import com.finology.carosell.factory.CarFactory;
 import com.finology.carosell.model.Car;
+import com.finology.carosell.model.CarSpec;
 import com.finology.carosell.model.CarType;
 import com.finology.carosell.repository.CarRepository;
 
@@ -23,7 +27,36 @@ public class CarService {
     }
 
     public Car createCar(CarType type) {
-        return null;
+        CarSpec spec = carFactory.createCar(type);
+        Car carEntity = translateSpecToEntity(spec);
+
+        return carRepository.save(carEntity);
+    }
+
+    /**
+     * Private helper method to perform the translation.
+     * This is the core logic connecting TDD #1 and TDD #2.
+     *
+     * It also handles the pragmatic conversion from Map<String, Object>
+     * (from CarSpec) to Map<String, String> (for the Car entity)
+     * for simple database persistence.
+     */
+    private Car translateSpecToEntity(CarSpec spec) {
+        if (spec == null) {
+            return null;
+        }
+
+        // Convert Map<String, Object> to Map<String, String>
+        // This is a pragmatic choice for simple persistence.
+        Map<String, String> entityParts = spec.getParts().entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> String.valueOf(entry.getValue())));
+
+        return new Car(
+                spec.getType(),
+                spec.getName(),
+                entityParts);
     }
 
 }
