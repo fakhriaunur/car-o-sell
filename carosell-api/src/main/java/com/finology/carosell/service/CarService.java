@@ -12,6 +12,8 @@ import com.finology.carosell.model.CarSpec;
 import com.finology.carosell.model.CarType;
 import com.finology.carosell.repository.CarRepository;
 
+import io.micrometer.common.lang.Nullable;
+
 /**
  * Service layer for managing cars.
  * This class orchestrates the factory (TDD #1) and the repository (TDD #2).
@@ -34,8 +36,18 @@ public class CarService {
         return carRepository.save(carEntity);
     }
 
-    public List<Car> findAllCars() {
-        return carRepository.findAll();
+    /**
+     * Finds all cars, or filters by type if one is provided.
+     *
+     * @param type The CarType to filter by (can be null).
+     * @return A list of cars.
+     */
+    public List<Car> findCars(@Nullable CarType type) {
+        if (type == null) {
+            return carRepository.findAll();
+        } else {
+            return carRepository.findByType(type);
+        }
     }
 
     public Car findCarById(Long id) {
