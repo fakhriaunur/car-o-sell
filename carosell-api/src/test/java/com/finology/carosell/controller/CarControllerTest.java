@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Map;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -47,6 +48,7 @@ class CarControllerTest {
     private CarService carService;
 
     @Test
+    @DisplayName("Controller should create a car, return 201 and the created car")
     void createCar_shouldReturn201Created_andTheCreatedCar() throws Exception {
         // --- Arrange (Given) ---
 
