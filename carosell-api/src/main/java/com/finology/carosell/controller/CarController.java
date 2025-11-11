@@ -23,7 +23,7 @@ import com.finology.carosell.service.CarService;
  *
  */
 @RestController
-@RequestMapping("api/v1/cars")
+@RequestMapping("v1/cars")
 public class CarController {
     private final CarService carService;
 
