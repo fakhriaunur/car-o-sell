@@ -1,238 +1,164 @@
-# Car-O-Sell
+# 🚗 Car-o-Sell: A Full-Stack TDD Project
 
-> A "pragmatic yet experimental" full-stack solution for the Finology engineering challenge.
+This project is a complete full-stack application built from the ground up using a professional, Test-Driven Development (TDD) workflow. It features a Java Spring Boot backend and a React (TypeScript) frontend, all managed within a Gradle monorepo.
 
----
+This entire application was built iteratively, with each feature first being proven by a failing ("Red") test, then implemented to pass ("Green"), and finally cleaned up ("Refactor").
 
-### Haiku
+## Core Concepts Demonstrated
 
-*Steel horse, roaring spice,*
-*A chef's precise, clean design,*
-*Service is ready.*
+* **Test-Driven Development (TDD):** A strict Red-Green-Refactor workflow was applied at every layer.
+* **Gradle Monorepo:** A multi-project build separates the `carosell-api` (backend) and `carosell-web` (frontend).
+* **Spring Boot Backend:** A robust API built with `spring-boot-starter-web`, `data-jpa`, and `h2` (in-memory).
+* **React + Vite + TypeScript Frontend:** A modern, type-safe frontend built with `pnpm`.
+* **API Design:** A clean RESTful API with request DTOs (`CreateCarRequest`) and "Read"/"Create" operations.
+* **Architectural Pattern:** Deliberate separation of "Specification" (DTOs) from "Entity" (Persistence Model).
+* **CORS Configuration:** A `WebConfig` file on the backend to securely enable a decoupled frontend.
+* **Gradle + PNPM Integration:** The root `carosell-web/build.gradle` is configured to run `pnpm` tasks.
 
----
+## Design Rationale & TDD Workflow
 
-## 1. Overview
+The primary goal was to build the application following a strict TDD methodology. This means **no production code was written without a failing test first.**
 
-**Car-O-Sell** is a full-stack, monorepo application built in response to the Finology technical assignment. The project's goal is to demonstrate "Code quality," "Thinking process and logic," and "Software Design" over mere completion.
+### 1. Architectural Choice: Monorepo
 
-It is engineered to reflect the "experimental yet pragmatic" culture at Finology.
+A Gradle monorepo was chosen to keep both backend and frontend code in a single repository, while maintaining them as separate, independent projects (`carosell-api` and `carosell-web`). This simplifies dependency management and ensures a single source of truth.
 
-* **Pragmatic:** It uses proven, robust technologies (**Amazon Corretto OpenJDK**, Java Spring Boot, React, PostgreSQL), follows clean architecture principles, and is **developed using Test-Driven Development (TDD)**.
-* **Experimental:** It leverages a modern Gradle monorepo structure, a high-speed **Vite** frontend build, an extensible `Factory` design pattern, and is containerized with **Podman**.
+### 2. Backend TDD (Inside-Out)
 
-The project consists of two main modules, `carosell-api` and `carosell-web`, laid out in a clear monorepo structure:
+The backend was built using an "inside-out" approach, starting with the core business logic and moving outward to the API layer.
 
-<details>
-<summary>Click to view Directory Structure</summary>
+#### TDD #1: The Factory (Validation & "Experimental" Design)
 
-```text
+* **Goal:** Prove the "experimental" (flexible) part of the `README`. Create a factory that builds different types of cars.
+* **Design Decision:** We separated the *public contract* from the *implementation*.
+    * **`CarSpec.java` (Interface):** This is our "blueprint" or API contract. It defines *what* a car is for the rest of the app, but not *how* it's made.
+    * **`CarFactory.java`:** A class whose sole job is to take a `CarType` (enum) and produce a concrete implementation (`SportCar`, `ElectricalCar`, etc.) that fulfills the `CarSpec` contract.
+* **TDD Log:**
+    * **RED:** Wrote `CarFactoryTest` expecting `IllegalArgumentException` when `createCar(null)` was called. The test failed because the method didn't exist/didn't validate.
+    * **GREEN:** Implemented the `if (type == null)` check in `CarFactory.java` to make the test pass.
+    * **REFACTOR:** Added tests for all valid `CarType` enums to ensure each one returned a non-null, correct instance.
+
+#### TDD #2: The Service (Persistence & "Translation" Logic)
+
+* **Goal:** Create a service that can save a car to the database.
+* **Design Decision:** We introduced a second "Car" object, this one for *persistence*.
+    * **`Car.java` (POJO/Entity):** This `@Entity` class is our "steel." It's what's *actually* saved to the database. It is separate from the `CarSpec` interface.
+    * **`CarRepository.java`:** A standard `JpaRepository` interface.
+    * **`CarService.java`:** The "Head Chef." Its job is to **translate** the "blueprint" (`CarSpec`) from the factory into the "steel" (`Car` entity) that the repository can save.
+* **TDD Log (Create):**
+    * **RED:** Wrote `CarServiceTest` for `createCar()`. We mocked the `CarFactory` and `CarRepository`. The test failed with a `NullPointerException` because our "dumb stub" `CarService` returned `null`.
+    * **GREEN:** Implemented the `createCar()` logic: 1) call factory, 2) call `translateSpecToEntity()`, 3) call `repository.save()`. The test passed.
+* **TDD Log (Read):**
+    * This process was repeated for `findCars()`, `findCarById()`, and `findCars(type)`. Each time, a "Red" test was added to `CarServiceTest`, the service was updated, and the test went "Green".
+
+#### TDD #3: The Controller (API Layer)
+
+* **Goal:** Expose the service logic as a RESTful API.
+* **Design Decision:** A standard `CarController.java` using `@RestController`. We introduced a `CreateCarRequest.java` DTO for the request body.
+* **TDD Log (Create):**
+    * **RED:** Wrote `CarControllerTest` using `@WebMvcTest` and `@MockitoBean`. We used `MockMvc` to simulate a `POST /api/v1/cars` request. The test failed with a **404 Not Found** because the endpoint didn't exist.
+    * **GREEN:** Added the `@PostMapping` method to `CarController.java`. The test passed, returning a **201 Created**.
+* **TDD Log (Read):**
+    * This was repeated for `GET /api/v1/cars`, `GET /api/v1/cars?type=...`, and `GET /api/v1/cars/{id}`. Each test failed (404) and was then implemented to pass (200 OK).
+
+### 3. Frontend Development
+
+* **Technology:** React + Vite + TypeScript + `pnpm`.
+* **Type Safety:** We created `Car` and `CarType` interfaces in `App.tsx` that *exactly match* the JSON responses from our Spring Boot backend, providing end-to-end type safety.
+* **CORS Fix:** The `carosell-api` backend includes `WebConfig.java` to add CORS headers (`Access-Control-Allow-Origin: *`). This was necessary because the frontend (e.g., `localhost:5173`) and backend (`localhost:8080`) run on different ports.
+* **Gradle Integration:** The `carosell-web/build.gradle` file is configured with custom `Exec` tasks to run `pnpm install`, `pnpm run build`, and `pnpm run dev`.
+
+## Project Structure
+
+```
 car-o-sell/
-├── .editorconfig
-├── .gitignore
-├── .vscode/
-│   ├── extensions.json
-│   └── settings.json
+├── .gradle/
 ├── carosell-api/
-│   ├── build.gradle
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/finology/carosell/
-│   │   │   │   ├── CarosellApiApplication.java
-│   │   │   │   ├── config/
-│   │   │   │   │   └── OpenApiConfig.java  (For Springdoc)
-│   │   │   │   ├── controller/
-│   │   │   │   │   └── CarController.java
-│   │   │   │   ├── model/
-│   │   │   │   │   ├── Car.java         (Interface)
-│   │   │   │   │   ├── ElectricalCar.java
-│   │   │   │   │   ├── SportCar.java
-│   │   │   │   │   └── TwoWheelerCar.java
-│   │   │   │   ├── factory/
-│   │   │   │   │   └── CarFactory.java
-│   │   │   │   ├── service/
-│   │   │   │   │   └── CarService.java
-│   │   │   │   └── dto/
-│   |   │   │   │       └── CarDTO.java
-│   │   │   └── resources/
-│   │   │       ├── application.properties
-│   │   │       └── application-prod.properties
-│   │   └── test/
-│   │       └── java/com/finology/carosell/
-│   │           ├── controller/
-│   │           │   └── CarControllerTest.java
-│   │           ├── factory/
-│   │           │   └── CarFactoryTest.java
-│   │           └── service/
-│   │               └── CarServiceTest.java
-│   └── build/
+│   ├── build.gradle              # Backend dependencies (Spring Boot)
+│   └── src/
+│       ├── main/java/...         # Spring Boot application code
+│       │   ├── config/           # (WebConfig.java)
+│       │   ├── controller/       # (CarController.java)
+│       │   ├── dto/              # (CreateCarRequest.java)  <-- UPDATED
+│       │   ├── factory/          # (CarFactory.java)
+│       │   ├── model/            # (Car.java, CarSpec.java, CarType.java) <-- UPDATED
+│       │   ├── repository/       # (CarRepository.java)
+│       │   └── service/          # (CarService.java)
+│       └── test/java/...         # All TDD test suites
 ├── carosell-web/
-│   ├── node_modules/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   │   └── CarSelector.tsx
-│   │   ├── App.tsx
-│   │   ├── App.test.tsx
-│   │   └── main.tsx
-│   ├── package.json
+│   ├── build.gradle              # Frontend build (PNPM integration)
+│   ├── package.json              # Frontend dependencies
 │   ├── pnpm-lock.yaml
+│   ├── vite.config.js
 │   ├── tsconfig.json
-│   └── vite.config.ts
-├── build.gradle
-├── gradlew
-├── gradlew.bat
-├── README.md
-└── settings.gradle
+│   └── src/
+│       ├── App.tsx               # Main React component
+│       ├── main.tsx              # React entry point
+│       └── index.css             # Styles
+├── build.gradle                  # Root Gradle monorepo config
+└── settings.gradle               # Root monorepo settings
 ```
-</details>
 
-## 2. Tech Stack
+## How to Run
 
-| Domain | Technology | Rationale |
-| :--- | :--- | :--- |
-| **Backend** | **Java 17 (Amazon Corretto)**, Spring Boot 3 | The modern, pragmatic standard for enterprise-grade, high-reliability APIs. **Corretto is specified for alignment with Finology's AWS environment.** |
-| **Methodology**| **Test-Driven Development (TDD)** | **Directly proves alignment** with Finology's engineering culture. |
-| **API Docs** | Springdoc-OpenAPI (Swagger UI) | **"Customer (Developer) Happiness."** Proves an API-first mindset. |
-| **Frontend** | React, TypeScript | Provides a robust, type-safe "DIY" development experience for the web UI. |
-| **Database** | H2 (Dev) / PostgreSQL (Prod) | H2 for zero-setup local development; PostgreSQL for production-ready persistence. |
-| **Backend Build**| Gradle (Monorepo) | Modern, powerful, and expressive build system. Superior to Maven for monorepos. |
-| **Frontend Build**| **Vite** / **pnpm** | **Vite** for near-instant HMR and dev server. **pnpm** for efficient package management. |
-| **DevOps** | **Podman** | **"Experimental yet Pragmatic."** A daemonless, more secure, rootless alternative to Docker. |
+This application requires **two separate terminals** to run the backend and frontend servers simultaneously.
 
-## 3. Design and Engineering Decisions
+**Prerequisites:**
+* Java (JDK 17+)
+* Gradle (v8.x+)
+* Node.js (v18+)
+* `pnpm` (e.g., `npm install -g pnpm`)
 
-This section outlines the key technical decisions, rationales, and tradeoffs, as required by the assignment brief.
+### Terminal 1: Run the Backend (Spring Boot API)
 
-### 3.1. Development Methodology: Test-Driven Development (TDD)
+1.  Open a terminal in the project's root (`car-o-sell/`).
+2.  Run the `bootRun` task for the `carosell-api` project:
 
-This project is not just *testable*; it is *test-driven*. All new logic follows the "Red-Green-Refactor" cycle.
+    ```bash
+    ./gradlew :carosell-api:bootRun
+    ```
 
+3.  The backend is now running. You can view:
+    * **API Docs:** `http://localhost:8080/api/swagger-ui.html`
+    * **Database:** `http://localhost:8080/api/h2-console`
+        (JDBC URL: `jdbc:h2:mem:testdb`, User: `sa`, Pass: `password`)
 
+### Terminal 2: Run the Frontend (React + Vite)
 
-* **Red:** Write a failing test for a new feature.
-* **Green:** Write the *minimum* amount of code necessary to make the test pass.
-* **Refactor:** Clean up the code (e.g., implement the proper design, remove duplication) while ensuring all tests still pass.
+1.  Open a **second terminal** in the project's root (`car-o-sell/`).
+2.  Run the `pnpmDev` task for the `carosell-web` project:
 
-* **Choice:** Adhere strictly to TDD for all business logic (services, factories).
-* **Rationale:**
-    1.  **Direct Cultural Alignment:** This is the core of the "pragmatic collaborator" mindset. It's a direct response to the Finology job description, which values engineers who "believe in engineering best practices (TDD, code reviews) as a tool for team collaboration."
-    2.  **Forces Good Design:** TDD forces decoupled, modular code by its very nature. You cannot easily test a monolithic, tightly-coupled service. It naturally leads to patterns like the `CarFactory`.
-    3.  **Ultimate "Pragmatism":** It provides a "living documentation" of the system's behavior and creates a safety net that enables fearless refactoring and future extension.
+    ```bash
+    ./gradlew :carosell-web:pnpmDev
+    ```
 
-### 3.2. Build System: Gradle Monorepo vs. Maven
+3.  The frontend is now running.
+    * **Open the App:** `http://localhost:5173/`
 
-* **Choice:** A **Gradle multi-project build** within a single **monorepo**, instead of the more traditional Maven.
-* **Rationale:**
-    1.  **Pragmatism:** For a full-stack project, a monorepo simplifies dependency management and atomic commits.
-    2.  **Modernity:** Gradle is the "experimental yet pragmatic" choice. Its Groovy/Kotlin DSL is more expressive, and its support for multi-project builds, incremental builds, and build caching is vastly superior to Maven's, aligning with Finology's value of "improving development standards."
-* **Tradeoff:** Maven, using XML, is often seen as simpler or more rigid for basic projects. However, it becomes cumbersome (via parent POMs and module inheritance) when managing a true full-stack monorepo. Gradle provides a cleaner, more powerful, and scalable foundation for this structure.
+Your React app will load and successfully fetch data from the `localhost:8080` API.
 
-### 3.3. API Design: The `CarFactory` Pattern
+## How to Test
 
-The core task is to return different `Car` types (`electrical`, `2wheel`, `sport`) with different parts.
-
-* **Challenge:** A simple `if/else` or `switch` statement in the `CarService` is brittle, hard to test, and violates the **Open/Closed Principle**. It's not a "professional" design.
-* **Choice:** Implement a **Factory Pattern** (`CarFactory`).
-* **Rationale:**
-    1.  The `CarService` is decoupled from the concrete implementation of *how* a car is incepted. It simply calls `carFactory.createCar("SPORT")`.
-    2.  This "experimental" design is highly extensible. To add a new `HYPERCAR` type, we only need to:
-        * Create a `HyperCar` class implementing the `Car` interface.
-        * Add it to the `CarFactory`.
-    3.  **Zero changes are required in the `CarService` or `CarController`**. This is a robust, clean, and "pragmatic" design that demonstrates a deep understanding of software design principles.
-
-
-
-### 3.4. Database & Profiles: H2 vs. PostgreSQL
-
-* **Choice:** Use Spring Boot profiles to support both H2 (embedded) and PostgreSQL.
-* **Rationale:**
-    * The `default` profile uses **H2**. This is a "Customer Happiness" choice for the developer (or assessor). It allows anyone to clone the repo and run the application *instantly* (`./gradlew :carosell-api:bootRun`) with zero database setup.
-    * The `prod` profile uses **PostgreSQL**. This demonstrates readiness for a real-world, production environment.
-
-### 3.5. JDK Choice: Amazon Corretto 17
-
-* **Choice:** Explicitly specify **Amazon Corretto** as the OpenJDK distribution.
-* **Rationale:**
-    1.  **Direct Production Alignment:** This demonstrates "attention to detail" and "mise en place" by aligning the development environment with Finology's likely production environment (AWS). Corretto is optimized for and supported by AWS.
-    2.  **"Customer Happiness" (DevOps):** This small choice simplifies the eventual deployment pipeline, showing a "pragmatic" consideration for the entire software lifecycle, not just local development.
-
-### 3.6. Frontend Build System: Vite vs. Create React App (CRA)
-
-* **Choice:** Use **Vite** as the frontend build tool over the traditional Create React App (CRA).
-* **Rationale:**
-    1.  **"Experimental" Modernity:** Vite is the modern standard, leveraging native ES modules for a blazing-fast development server and Hot Module Replacement (HMR).
-    2.  **"Pragmatic" Developer Happiness:** The near-instant feedback loop from Vite's HMR drastically speeds up development and debugging. This focus on a superior Developer Experience (DX) is a core part of a "pragmatic" engineering culture that values productivity.
-* **Tradeoff:** CRA is still widely used and stable. However, it is now considered a legacy tool, and its slow build/reload times are a significant productivity drain. Choosing Vite demonstrates a forward-thinking, "DIY Professional" mindset.
-
-### 3.7. Containerization: Podman vs. Docker
-
-* **Choice:** Use **Podman** (and Podman Desktop) for containerization instead of the traditional Docker daemon.
-* **Rationale:**
-    1.  **"Experimental" Security & Architecture:** Podman is the daemonless, rootless evolution of container tooling. This aligns with a "DIY Professional" who values security-first principles (rootless by default) and a more robust, modern architecture, avoiding the single-point-of-failure of a privileged daemon. This choice reflects the same deep systems-level thinking demonstrated by the LFCA certification.
-    2.  **"Pragmatic" Compatibility:** As an OCI-compliant tool, it's a "pragmatic" drop-in replacement. It can build and run the same `Containerfiles`/`Dockerfiles` and work with the same container images, ensuring full ecosystem compatibility with no loss of function.
-
-## 4. Features & API Endpoints
-
-The API is simple, RESTful, and self-documenting via Springdoc.
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/swagger-ui/index.html` | **Interactive API Documentation (Swagger UI)** |
-| `GET` | `/api/v1/cars/types` | Returns a list of all available car types. |
-| `GET` | `/api/v1/cars?type=SPORT` | Gets a car of the specified type. |
-
-**Example Response for `?type=SPORT`:**
-```json
-{
-  "type": "SPORT",
-  "name": "Firebolt GT",
-  "parts": {
-    "spoiler": "Carbon Fiber Wing",
-    "turbo": "Twin-Scroll"
-  }
-}
-```
-The `carosell-web` module provides a simple UI with a dropdown to select a car type and display the formatted JSON response from the API.
-
-## 5. How to Install and Run
-
-### Prerequisites
-* **Amazon Corretto 17+ (OpenJDK)** (Download from [Amazon Corretto](https://aws.amazon.com/corretto/))
-* Node.js 18+
-* **pnpm** (`npm install -g pnpm`)
-* (Optional) **Podman** (or any OCI-compliant container runtime)
-
-### 1. Run All Tests (TDD First)
-Before running, confirm everything is working as expected.
+To run all backend TDD test suites and build the entire monorepo:
 
 ```bash
-# This will run all backend (JUnit) tests
-./gradlew :carosell-api:test
-```
-### 2. Run Backend (API)
-From the root `car-o-sell/` directory:
-
-```bash
-# Run the Spring Boot application (uses H2 by default)
-./gradlew :carosell-api:bootRun
-* **API is available at:** `http://localhost:8080/api`
-* **Swagger UI is available at:** `http://localhost:8080/api/swagger-ui.html`
-```
-### 3. Run Frontend (Web)
-In a **new terminal**, from the root `car-o-sell/` directory:
-
-```bash
-# Navigate to the web module
-cd carosell-web
-```
-## Install dependencies
-```
-pnpm install
+# From the root (car-o-sell/) directory
+./gradlew build
 ```
 
-## Run the React dev server (powered by Vite)
-```
-pnpm dev
-```
-The frontend will be available at `http://localhost:3000`.
+This single command will:
+1.  Run all Java tests in `carosell-api`.
+2.  Build the Spring Boot `.jar` file.
+3.  Run `pnpm install` and `pnpm run build` in `carosell-web`.
+
+## API Endpoints
+
+* `POST /api/v1/cars`
+    * Creates a new car.
+    * Body: `{ "type": "SPORT" }`
+* `GET /api/v1/cars`
+    * Returns a list of all cars.
+* `GET /api/v1/cars?type={type}`
+    * Returns a filtered list of cars (e.g., `?type=SPORT`).
+* `GET /api/v1/cars/{id}`
+    * Returns a single car by its ID.
