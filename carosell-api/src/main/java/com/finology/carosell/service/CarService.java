@@ -1,5 +1,6 @@
 package com.finology.carosell.service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -31,6 +32,15 @@ public class CarService {
         Car carEntity = translateSpecToEntity(spec);
 
         return carRepository.save(carEntity);
+    }
+
+    public List<Car> findAllCars() {
+        return carRepository.findAll();
+    }
+
+    public Car findCarById(Long id) {
+        // Returns null if not found (matching our test case)
+        return carRepository.findById(id).orElse(null);
     }
 
     /**

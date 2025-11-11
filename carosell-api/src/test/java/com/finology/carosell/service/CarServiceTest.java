@@ -117,7 +117,7 @@ class CarServiceTest {
         when(carRepository.findById(99L)).thenReturn(Optional.empty());
 
         // Act
-        Car result = carService.findCarById(19L);
+        Car result = carService.findCarById(99L);
 
         // Assert
         assertThat(result).isNull();
