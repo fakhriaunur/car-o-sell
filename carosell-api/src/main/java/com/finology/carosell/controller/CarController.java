@@ -1,6 +1,11 @@
 package com.finology.carosell.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,4 +40,30 @@ public class CarController {
     public Car createCar(@RequestBody CreateCarRequest request) {
         return carService.createCar(request.getType());
     }
+
+    /**
+     * Retrieves a list of all cars.
+     * GET /api/v1/cars
+     */
+    @GetMapping
+    public List<Car> getAllCars() {
+        return carService.findAllCars();
+    }
+
+    /**
+     * Retrieves a single car by its ID.
+     * GET /api/v1/cars/{id}
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<Car> getCarById(@PathVariable Long id) {
+        Car car = carService.findCarById(id);
+        if (car != null) {
+            // 200 with the car
+            return ResponseEntity.ok(car);
+        } else {
+            // 404 Not Found
+            return ResponseEntity.notFound().build();
+        }
+    }
+
 }
