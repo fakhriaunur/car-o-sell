@@ -1,0 +1,292 @@
+/* Reset and Base Styles */
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --color-bg: #f3f4f6;
+  --color-text: #1f2937;
+  --color-primary: #4f46e5;
+  --color-primary-dark: #4338ca;
+  --color-secondary: #10b981;
+  --color-secondary-dark: #059669;
+  --color-tertiary: #6b7280;
+  --color-tertiary-dark: #4b5563;
+  --color-white: #ffffff;
+  --color-border: #e5e7eb;
+  --color-shadow: rgba(0, 0, 0, 0.05);
+  --color-red: #ef4444;
+
+  --shadow-sm: 0 1px 2px 0 var(--color-shadow);
+  --shadow-md: 0 4px 6px -1px var(--color-shadow),
+    0 2px 4px -1px var(--color-shadow);
+  --shadow-lg: 0 10px 15px -3px var(--color-shadow),
+    0 4px 6px -2px var(--color-shadow);
+  --border-radius: 0.5rem; /* 8px */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+/* App Layout */
+.app-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.app-header h1 {
+  font-size: 3rem; /* 48px */
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.app-header p {
+  font-size: 1.25rem; /* 20px */
+  color: var(--color-tertiary-dark);
+  margin-top: 0.5rem;
+}
+
+/* Controls Card */
+.controls-card {
+  background-color: var(--color-white);
+  border-radius: var(--border-radius);
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 2.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.control-section h2,
+.control-section label {
+  font-size: 1.25rem; /* 20px */
+  font-weight: 600;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem; /* 12px */
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--color-white);
+  padding: 0.75rem 1.25rem;
+  border: none;
+  border-radius: 0.375rem; /* 6px */
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  height: 44px;
+  min-width: 150px;
+}
+.btn:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-sport {
+  background-color: var(--color-primary);
+}
+.btn-sport:hover:not(:disabled) {
+  background-color: var(--color-primary-dark);
+}
+
+.btn-electrical {
+  background-color: var(--color-secondary);
+}
+.btn-electrical:hover:not(:disabled) {
+  background-color: var(--color-secondary-dark);
+}
+
+.btn-two-wheeler {
+  background-color: var(--color-tertiary);
+}
+.btn-two-wheeler:hover:not(:disabled) {
+  background-color: var(--color-tertiary-dark);
+}
+
+/* Select Dropdown */
+.select-wrapper {
+  position: relative;
+}
+.select-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: var(--color-tertiary);
+  pointer-events: none;
+}
+select {
+  width: 100%;
+  height: 44px;
+  padding: 0.5rem 0.75rem 0.5rem 2.5rem; /* left padding for icon */
+  font-size: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  appearance: none;
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+/* Main Content Area */
+main h2 {
+  font-size: 2rem; /* 32px */
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--color-border);
+  padding-bottom: 0.5rem;
+}
+
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  color: var(--color-tertiary-dark);
+  font-size: 1.25rem;
+}
+.loading-box p {
+  margin-top: 1rem;
+}
+
+.error-box {
+  background-color: #fff1f2;
+  color: var(--color-red);
+  border: 1px solid var(--color-red);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.empty-message {
+  font-size: 1.125rem; /* 18px */
+  color: var(--color-tertiary-dark);
+  text-align: center;
+  padding: 2rem;
+}
+
+.cars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem; /* 24px */
+}
+
+@media (max-width: 768px) {
+  .controls-card {
+    grid-template-columns: 1fr;
+  }
+  .cars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Car Card */
+.car-card {
+  background-color: var(--color-white);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-md);
+  transition: all 0.2s ease;
+  overflow: hidden; /* To contain header background */
+}
+.car-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+.car-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.car-card-header h3 {
+  font-size: 1.5rem; /* 24px */
+  font-weight: 700;
+}
+.type-icon-sport {
+  color: var(--color-primary);
+}
+.type-icon-electrical {
+  color: var(--color-secondary);
+}
+.type-icon-two_wheeler {
+  color: var(--color-tertiary);
+}
+
+.car-card-body {
+  padding: 1.5rem;
+}
+.car-card-body .car-id {
+  font-size: 0.875rem; /* 14px */
+  color: var(--color-tertiary-dark);
+  margin-bottom: 1rem;
+}
+.car-card-body .car-id span {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.car-card-body h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.car-card-body ul {
+  list-style-type: disc;
+  list-style-position: inside;
+  padding-left: 0.25rem;
+}
+.car-card-body li {
+  font-size: 0.875rem; /* 14px */
+  color: #374151;
+}
+.car-card-body li + li {
+  margin-top: 0.25rem;
+}
+.car-card-body li strong {
+  color: var(--color-text);
+  text-transform: capitalize;
+}
+
+/* Spinner Animation */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
