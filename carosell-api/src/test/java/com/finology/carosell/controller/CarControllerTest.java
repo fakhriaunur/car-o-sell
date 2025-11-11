@@ -1,13 +1,16 @@
 package com.finology.carosell.controller;
 
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.Map;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -21,60 +24,85 @@ import com.finology.carosell.model.Car;
 import com.finology.carosell.model.CarType;
 import com.finology.carosell.service.CarService;
 
-/**
- * TDD Test Case for the CarController (TDD Cycle #3).
- *
- * @WebMvcTest(CarController.class) tells Spring Boot to *only* test the
- *                                  CarController. It does not load the full
- *                                  application context,
- *                                  making it a fast, focused unit test for the
- *                                  web layer.
- */
 @WebMvcTest(CarController.class)
 class CarControllerTest {
 
     @Autowired
-    private MockMvc mockMvc; // The tool to perform mock HTTP requests
+    private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper; // Utility to convert objects to JSON
+    private ObjectMapper objectMapper;
 
-    /**
-     * We use @MockitoBean to create a mock of the CarService.
-     * The controller (our test subject) will be injected with this
-     * mock, not the real service.
-     */
     @MockitoBean
     private CarService carService;
 
     @Test
-    @DisplayName("Controller should create a car, return 201 and the created car")
     void createCar_shouldReturn201Created_andTheCreatedCar() throws Exception {
-        // --- Arrange (Given) ---
-
-        // 1. Define the DTO request we will send
+        // --- Arrange ---
         CreateCarRequest request = new CreateCarRequest();
         request.setType(CarType.SPORT);
         String requestJson = objectMapper.writeValueAsString(request);
 
-        // 2. Define the Car *Entity* that our *mock* service will return
         Car savedCar = new Car(
                 CarType.SPORT,
                 "Firebolt GT",
                 Map.of("engine", "5.2L V10"));
         savedCar.setId(1L);
 
-        // 3. Configure the mock service
-        // "When carService.createCar(SPORT) is called, return our savedCar"
         when(carService.createCar(CarType.SPORT)).thenReturn(savedCar);
 
-        // --- Act & Assert (When & Then) ---
-        // Perform the POST request and assert the results
+        // --- Act & Assert ---
         mockMvc.perform(post("/api/v1/cars")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson))
-                .andExpect(status().isCreated()) // We expect 201
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1L))
                 .andExpect(jsonPath("$.name").value("Firebolt GT"));
+    }
+
+    // --- NEW "RED" TEST 1 ---
+    @Test
+    void getAllCars_shouldReturn200OK_andCarList() throws Exception {
+        // --- Arrange ---
+        Car car1 = new Car(CarType.SPORT, "Firebolt GT", Map.of("engine", "5.2L V10"));
+        car1.setId(1L);
+        Car car2 = new Car(CarType.ELECTRICAL, "Tesla Model S", Map.of("battery", "100 kWh"));
+        car2.setId(2L);
+
+        when(carService.findAllCars()).thenReturn(List.of(car1, car2));
+
+        // --- Act & Assert ---
+        mockMvc.perform(get("/api/v1/cars"))
+                .andExpect(status().isOk()) // Expect 200 OK
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].name", is("Firebolt GT")))
+                .andExpect(jsonPath("$[1].name", is("Tesla Model S")));
+    }
+
+    // --- NEW "RED" TEST 2 ---
+    @Test
+    void getCarById_shouldReturn200OK_andSingleCar() throws Exception {
+        // --- Arrange ---
+        Car car1 = new Car(CarType.SPORT, "Firebolt GT", Map.of("engine", "5.2L V10"));
+        car1.setId(1L);
+
+        when(carService.findCarById(1L)).thenReturn(car1);
+
+        // --- Act & Assert ---
+        mockMvc.perform(get("/api/v1/cars/1"))
+                .andExpect(status().isOk()) // Expect 200 OK
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.name", is("Firebolt GT")));
+    }
+
+    // --- NEW "RED" TEST 3 (Exception case) ---
+    @Test
+    void getCarById_shouldReturn404_whenCarNotFound() throws Exception {
+        // --- Arrange ---
+        when(carService.findCarById(99L)).thenReturn(null);
+
+        // --- Act & Assert ---
+        mockMvc.perform(get("/api/v1/cars/99"))
+                .andExpect(status().isNotFound()); // Expect 404 Not Found
     }
 }
