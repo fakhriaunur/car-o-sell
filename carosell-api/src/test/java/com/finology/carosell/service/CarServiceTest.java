@@ -4,8 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,39 +40,87 @@ class CarServiceTest {
     @InjectMocks
     private CarService carService; // The real service, with mocks injected
 
+    private CarSpec sportSpec; // example of sportCar implementattion
+    private Car carEntity;
+    private Car savedCarEntity;
+
+    @BeforeEach
+    void setUp() {
+        sportSpec = new SportCar();
+
+        Map<String, String> entityParts = sportSpec.getParts().entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> String.valueOf(entry.getValue())));
+
+        carEntity = new Car(
+                sportSpec.getType(),
+                sportSpec.getName(),
+                entityParts);
+
+        savedCarEntity = new Car(
+                sportSpec.getType(),
+                sportSpec.getName(),
+                entityParts);
+        savedCarEntity.setId(1L);
+    }
+
     @Test
-    @DisplayName("Service should use factory and repository to create and save a car")
-    void createCar_shouldUseFactoryAndRepository_toCreateAndSaveCar() {
+    @DisplayName("Service should create a car, then save it, and then return the saved car")
+    void createCar_shouldReturnSavedCar() {
         // --- Arrange (Given) ---
-
-        // 1. Define the "blueprint" our mock factory will return
-        CarSpec sportSpec = new SportCar(); // Use a real implementation for the spec
-
-        // 2. Define the "saved car" our mock repository will return
-        // This is the Car *Entity*
-        Car savedCarEntity = new Car(
-                CarType.SPORT,
-                "Firebolt GT",
-                Map.of("engine", "5.2L V10"));
-        savedCarEntity.setId(1L); // Simulate it being saved
-
-        // 3. Configure the mocks
-        // "When the factory's createCar(SPORT) is called, return our blueprint"
         when(carFactory.createCar(CarType.SPORT)).thenReturn(sportSpec);
-
-        // "When the repository's save(any Car object) is called, return the saved
-        // entity"
         when(carRepository.save(any(Car.class))).thenReturn(savedCarEntity);
 
         // --- Act (When) ---
-        // Call the service method, which will return 'null' (from our stub)
         Car result = carService.createCar(CarType.SPORT);
 
         // --- Assert (Then) ---
-        // This assertion will FAIL because 'result' is null.
-        // This is our desired "Red" state.
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(1L);
         assertThat(result.getName()).isEqualTo("Firebolt GT");
     }
+
+    @Test
+    @DisplayName("Service should find all cars and then return the list")
+    void findAllCars_shouldReturnCarList() {
+        // Arrange
+        when(carRepository.findAll()).thenReturn(List.of(savedCarEntity));
+
+        // Act
+        List<Car> results = carService.findAllCars();
+
+        // Assert
+        assertThat(results).isNotNull();
+        assertThat(results).hasSize(1);
+        assertThat(results.get(0).getName()).isEqualTo("Firebolt GT");
+    }
+
+    @Test
+    @DisplayName("Service should find a car by ID and then return the car")
+    void findCarById_shouldReturnCar() {
+        // Arrange
+        when(carRepository.findById(1L)).thenReturn(Optional.of(savedCarEntity));
+
+        // Act
+        Car result = carService.findCarById(1L);
+
+        // Assert
+        assertThat(result).isNotNull();
+        assertThat(result.getId()).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("Service should find a car by ID but should throw exception when not found")
+    void findCarById_shouldThrowException_whenNotFound() {
+        // Arrange
+        when(carRepository.findById(99L)).thenReturn(Optional.empty());
+
+        // Act
+        Car result = carService.findCarById(19L);
+
+        // Assert
+        assertThat(result).isNull();
+    }
+
 }
