@@ -2,6 +2,7 @@ package com.finology.carosell.controller;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -62,14 +63,14 @@ class CarControllerTest {
 
     // --- NEW "RED" TEST 1 ---
     @Test
-    void getAllCars_shouldReturn200OK_andCarList() throws Exception {
+    void getCars_withNoParam_shouldReturnAllCars() throws Exception {
         // --- Arrange ---
         Car car1 = new Car(CarType.SPORT, "Firebolt GT", Map.of("engine", "5.2L V10"));
         car1.setId(1L);
         Car car2 = new Car(CarType.ELECTRICAL, "Tesla Model S", Map.of("battery", "100 kWh"));
         car2.setId(2L);
 
-        when(carService.findAllCars()).thenReturn(List.of(car1, car2));
+        when(carService.findCars(null)).thenReturn(List.of(car1, car2));
 
         // --- Act & Assert ---
         mockMvc.perform(get("/api/v1/cars"))
@@ -77,6 +78,26 @@ class CarControllerTest {
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].name", is("Firebolt GT")))
                 .andExpect(jsonPath("$[1].name", is("Tesla Model S")));
+
+        verify(carService).findCars(null);
+    }
+
+    @Test
+    void getCars_withTypeParam_shouldReturnFilteredCars() throws Exception {
+        // --- Arrange ---
+        Car car1 = new Car(CarType.SPORT, "Firebolt GT", Map.of("engine", "5.2L V10"));
+        car1.setId(1L);
+
+        when(carService.findCars(CarType.SPORT)).thenReturn(List.of(car1));
+
+        // --- Act & Assert ---
+        mockMvc.perform(get("/api/v1/cars")
+                .param("type", "SPORT"))
+                .andExpect(status().isOk()) // Expect 200 OK
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name", is("Firebolt GT")));
+
+        verify(carService).findCars(CarType.SPORT);
     }
 
     // --- NEW "RED" TEST 2 ---
