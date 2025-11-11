@@ -2,10 +2,6 @@
 
 /*
 This is the build file *specifically* for the carosell-api module.
-It inherits the common settings from the root build.gradle
-and then adds the dependencies *only* needed for this Spring Boot app.
-
-This is a clean, "pragmatic" separation of concerns.
 */
 plugins {
     // Apply the plugins we deferred in the root build
@@ -18,9 +14,12 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
+    // --- THIS IS THE FIX ---
+    // This dependency provides JpaRepository, Hibernate, and all persistence tools
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // --- END FIX ---
+
     // Springdoc (Swagger UI)
-    // This is our "Customer (Developer) Happiness" dependency.
-    // It automatically generates API documentation.
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.+'
 
     // H2 Database
