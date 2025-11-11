@@ -1,0 +1,56 @@
+/*
+This build file configures the 'carosell-web' module.
+Its main job is to integrate the pnpm-based frontend
+build into the main Gradle build lifecycle.
+*/
+
+// Use the 'base' plugin to get standard tasks like 'build' and 'clean'
+plugins {
+    id 'base'
+}
+
+// Helper to check if we are on Windows
+def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
+
+// Task 1: pnpm install
+// This task runs 'pnpm install' to download node_modules
+task pnpmInstall(type: Exec) {
+    // Set the working directory to this project's root (carosell-web)
+    workingDir = project.projectDir
+
+    // Use 'cmd /c' on Windows and 'sh -c' (implicitly) on Unix/macOS
+    commandLine = isWindows ?
+                  ['cmd', '/c', 'pnpm', 'install'] :
+                  ['pnpm', 'install']
+}
+
+// Task 2: pnpm build
+// This task runs 'pnpm run build' to create the production React app
+task pnpmBuild(type: Exec) {
+    workingDir = project.projectDir
+    commandLine = isWindows ?
+                  ['cmd', '/c', 'pnpm', 'run', 'build'] :
+                  ['pnpm', 'run', 'build']
+
+    // Make sure 'pnpm install' ALWAYS runs before 'pnpm run build'
+    dependsOn pnpmInstall
+}
+
+// Task 3: pnpm dev
+// This is a helper task so you can run the frontend via Gradle
+task pnpmDev(type: Exec) {
+    workingDir = project.projectDir
+    commandLine = isWindows ?
+                  ['cmd', '/c', 'pnpm', 'run', 'dev'] :
+                  ['pnpm', 'run', 'dev']
+
+    // 'dev' also needs dependencies installed first
+    dependsOn pnpmInstall
+}
+
+// Hook into the standard 'build' lifecycle
+// When you run './gradlew build' or './gradlew :carosell-web:build',
+// it will now trigger 'pnpmBuild' automatically.
+build {
+    dependsOn pnpmBuild
+}
