@@ -2,6 +2,7 @@ package com.finology.carosell.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -82,18 +83,34 @@ class CarServiceTest {
     }
 
     @Test
-    @DisplayName("Service should find all cars and then return the list")
-    void findAllCars_shouldReturnCarList() {
+    @DisplayName("Service find cars with NULL type and then should return all")
+    void findCars_withNullType_shouldReturnAll() {
         // Arrange
         when(carRepository.findAll()).thenReturn(List.of(savedCarEntity));
 
         // Act
-        List<Car> results = carService.findAllCars();
+        List<Car> results = carService.findCars(null);
+
+        // Assert
+        assertThat(results).isNotNull();
+        assertThat(results).hasSize(1);
+        verify(carRepository).findAll();
+    }
+
+    @Test
+    @DisplayName("Service find cars with a type and then should return a filtered list")
+    void findCars_withType_shouldReturnFilteredList() {
+        // Arrange
+        when(carRepository.findByType(CarType.SPORT)).thenReturn(List.of(savedCarEntity));
+
+        // Act
+        List<Car> results = carService.findCars(CarType.SPORT);
 
         // Assert
         assertThat(results).isNotNull();
         assertThat(results).hasSize(1);
         assertThat(results.get(0).getName()).isEqualTo("Firebolt GT");
+        verify(carRepository).findByType(CarType.SPORT);
     }
 
     @Test
